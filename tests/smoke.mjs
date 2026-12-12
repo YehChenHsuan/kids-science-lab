@@ -60,6 +60,18 @@ const views = [
 
 async function newPage(v) {
   const ctx = await browser.newContext({ viewport: v.viewport, isMobile: v.mobile, hasTouch: v.mobile, deviceScaleFactor: 1 });
+  // 假的語音引擎：每句唸 700ms，記錄唸了什麼，用來檢查題目和選項的語音
+  await ctx.addInitScript(() => {
+    window.__said = [];
+    const fake = {
+      paused: false, speaking: false, _u: null, _t: 0,
+      getVoices: () => [], addEventListener() {}, resume() {},
+      speak(u) { window.__said.push(u.text); this._u = u; this._t = setTimeout(() => { this._u = null; u.onend && u.onend(); }, 700); },
+      cancel() { const u = this._u; this._u = null; clearTimeout(this._t); if (u) setTimeout(() => u.onerror && u.onerror(), 0); },
+    };
+    Object.defineProperty(window, 'speechSynthesis', { value: fake, configurable: true });
+    if (!window.SpeechSynthesisUtterance) window.SpeechSynthesisUtterance = function (t) { this.text = t; };
+  });
   const page = await ctx.newPage();
   page.on('pageerror', e => errors.push(`[${v.name}] pageerror: ${e.message}`));
   page.on('console', m => { if (m.type() === 'error') errors.push(`[${v.name}] console: ${m.text()}`); });
@@ -91,8 +103,28 @@ for (const [vi, v] of (QUICK ? [[4, views[4]]] : views.entries())) {
   await page.waitForTimeout(1500);
   await shot(page, `views/${v.name}-6-success.png`);
   await page.click('#card [data-a=quiz]');
-  await page.waitForTimeout(600);
+  await page.evaluate(() => { window.__said = []; });
+  await page.waitForTimeout(1100);
   await shot(page, `views/${v.name}-7-quiz.png`);
+  {
+    // 題目出現時會依序唸題目、每個選項，唸到的選項會亮起來
+    const nOpt = await page.locator('.quiz-opt').count();
+    const lit = await page.locator('.quiz-row.reading').count();
+    if (lit !== 1) errors.push(`[${v.name}] quiz: expected 1 option lit while reading, got ${lit}`);
+    await page.waitForTimeout(700 * (nOpt + 1));
+    const said = await page.evaluate(() => window.__said.join('|'));
+    if ((said.match(/[A-D]，/g) || []).length < nOpt) errors.push(`[${v.name}] quiz: options not all read aloud: ${said}`);
+    // 每個選項旁的喇叭可以單獨重聽，按了不會選到答案
+    await page.locator('.quiz-say').nth(nOpt - 1).click();
+    await page.waitForTimeout(250);
+    const last = await page.evaluate(() => window.__said[window.__said.length - 1]);
+    const letter = 'ABCD'[nOpt - 1];
+    if (!last || !last.startsWith(letter + '，')) errors.push(`[${v.name}] quiz: speaker ${letter} said "${last}"`);
+    if (await page.locator('.quiz-opt.right, .quiz-opt.wrong').count()) errors.push(`[${v.name}] quiz: speaker button picked an answer`);
+    const box = await page.locator('.quiz-say').first().boundingBox();
+    if (!box || box.width < 40 || box.height < 40) errors.push(`[${v.name}] quiz: speaker button too small ${JSON.stringify(box)}`);
+    await shot(page, `views/${v.name}-7b-quiz-speaker.png`);
+  }
   await page.locator('.quiz-opt').first().click();
   await page.waitForTimeout(1600);
   await shot(page, `views/${v.name}-8-explain.png`);

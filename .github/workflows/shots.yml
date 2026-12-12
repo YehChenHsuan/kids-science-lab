@@ -1,7 +1,7 @@
 name: Smoke test and screenshots
 on:
   push:
-    branches: [main, 'art-*']
+    branches: [main, 'art-*', 'fix-*']
   workflow_dispatch:
 permissions:
   contents: write
@@ -18,7 +18,7 @@ jobs:
           mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright@1.49.1 >/dev/null
           npx playwright install --with-deps chromium
       - name: Run smoke test
-        run: NODE_PATH=/tmp/pw/node_modules QUICK=${{ github.ref_name != 'main' && '1' || '' }} node tests/smoke.mjs
+        run: NODE_PATH=/tmp/pw/node_modules QUICK=${{ startsWith(github.ref_name, 'art-') && '1' || '' }} node tests/smoke.mjs
       - name: Publish screenshots to the shots branch
         if: always()
         run: |

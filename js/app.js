@@ -246,7 +246,8 @@ $('#btn-lab-reset').addEventListener('click', () => {
 $('#btn-lab-voice').addEventListener('click', () => {
   Sfx.click();
   const c = $('#card');
-  if (!$('#overlay').hidden && c.dataset.say) Voice.speak(c.dataset.say);
+  if (!$('#overlay').hidden && App.cardReplay) App.cardReplay();
+  else if (!$('#overlay').hidden && c.dataset.say) Voice.speak(c.dataset.say);
   else if (App.ctx) Voice.speak(App.ctx.stepText || App.current.goal);
 });
 $('#btn-hint').addEventListener('click', () => {
@@ -265,6 +266,7 @@ function card(html, o = {}) {
   c.className = 'card ' + (o.cls || '');
   c.innerHTML = html;
   c.dataset.say = o.say || '';
+  App.cardReplay = null;
   c.scrollTop = 0;
   ov.hidden = false;
   if (o.say) Voice.speak(o.say);
@@ -350,23 +352,55 @@ function quizCard(exp) {
   const opts = q.options.map((o, i) => Object.assign({ i }, o));
   for (let i = opts.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [opts[i], opts[j]] = [opts[j], opts[i]]; }
   const letters = ['A', 'B', 'C', 'D'];
-  const say = `${q.q}。` + opts.map((o, k) => `${letters[k]}，${o.t}。`).join('') + '你覺得是哪一個呢？';
+  const canTalk = Voice.supported && Store.settings.voice;
+  const optSay = (o, k) => `${letters[k]}，${o.t}`;
   const c = card(`
     <div class="big-emoji">🤔</div>
     <p class="quiz-q">${q.q}</p>
+    ${canTalk ? '<button class="btn quiz-listen" data-a="listen">🔊 再聽一次題目</button>' : ''}
     <div class="quiz-opts">${opts.map((o, k) => `
-      <button class="quiz-opt" data-k="${k}"><span class="abc">${letters[k]}</span><span class="e">${o.e || ''}</span><span>${o.t}</span></button>`).join('')}
+      <div class="quiz-row">
+        ${canTalk ? `<button class="quiz-say" data-k="${k}" aria-label="聽聽看選項 ${letters[k]}">🔊</button>` : ''}
+        <button class="quiz-opt" data-k="${k}"><span class="abc">${letters[k]}</span><span class="e">${o.e || ''}</span><span>${o.t}</span></button>
+      </div>`).join('')}
     </div>
-    <p style="font-size:.95rem;color:#6a6f8e;margin-top:10px">想一想，選一個你覺得對的答案！</p>`, { say });
-  let answered = false;
+    <p style="font-size:.95rem;color:#6a6f8e;margin-top:10px">${canTalk ? '按 🔊 可以聽選項，' : ''}想一想，選一個你覺得對的答案！</p>`);
+  c.dataset.say = `${q.q}。` + opts.map((o, k) => optSay(o, k) + '。').join('') + '你覺得是哪一個呢？';
+  let answered = false, readTok = 0;
+  const rows = $$('.quiz-row', c);
+  const clearReading = () => rows.forEach(r => r.classList.remove('reading'));
+  // 依序唸題目和每個選項，唸到哪個選項就把它亮起來
+  const readAll = async () => {
+    const my = ++readTok; clearReading();
+    await Voice.speak(q.q);
+    for (let k = 0; k < opts.length; k++) {
+      if (my !== readTok || answered) return;
+      rows[k].classList.add('reading');
+      await Voice.speak(optSay(opts[k], k));
+      rows[k].classList.remove('reading');
+    }
+    if (my === readTok && !answered) Voice.speak('你覺得是哪一個呢？選一個吧！');
+  };
+  App.cardReplay = readAll;
+  if (canTalk) readAll();
+  cardBtn(c, '[data-a=listen]', () => { if (!answered) readAll(); });
+  $$('.quiz-say', c).forEach(b => b.addEventListener('click', () => {
+    if (answered) return;
+    const k = +b.dataset.k;
+    readTok++; clearReading();
+    rows[k].classList.add('reading');
+    Voice.speak(optSay(opts[k], k)).then(() => rows[k].classList.remove('reading'));
+  }));
   $$('.quiz-opt', c).forEach(b => b.addEventListener('click', () => {
     if (answered) return; answered = true;
+    readTok++; clearReading(); Voice.stop();
     const o = opts[+b.dataset.k];
     App.run.quizOk = !!o.ok;
     $$('.quiz-opt', c).forEach(x => {
       const ox = opts[+x.dataset.k];
       if (ox.ok) x.classList.add('right'); else if (x === b) x.classList.add('wrong'); else x.classList.add('dim');
     });
+    $$('.quiz-say', c).forEach(x => { x.disabled = true; });
     if (o.ok) Sfx.correct(); else Sfx.wrong();
     setTimeout(() => explainCard(exp, o), 1100);
   }));

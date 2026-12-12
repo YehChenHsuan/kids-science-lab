@@ -1,5 +1,5 @@
 /* 離線快取：先用快取，同時在背景更新 */
-const CACHE = 'meow-lab-v3';
+const CACHE = 'meow-lab-v4';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css',
   'js/core.js', 'js/sprites.js', 'js/art.js', 'js/exp-water.js', 'js/exp-light.js', 'js/exp-elec.js',
