@@ -114,20 +114,40 @@ for (const [vi, v] of (QUICK ? [[4, views[4]]] : views.entries())) {
     await page.waitForTimeout(700 * (nOpt + 1));
     const said = await page.evaluate(() => window.__said.join('|'));
     if ((said.match(/[A-D]，/g) || []).length < nOpt) errors.push(`[${v.name}] quiz: options not all read aloud: ${said}`);
-    // 每個選項旁的喇叭可以單獨重聽，按了不會選到答案
-    await page.locator('.quiz-say').nth(nOpt - 1).click();
-    await page.waitForTimeout(250);
+    // 點選項：先唸出那個選項，跳出 ✔／✘ 確認，還不算作答
+    await page.locator('.quiz-opt').nth(nOpt - 1).click();
+    await page.waitForTimeout(300);
     const last = await page.evaluate(() => window.__said[window.__said.length - 1]);
     const letter = 'ABCD'[nOpt - 1];
-    if (!last || !last.startsWith(letter + '，')) errors.push(`[${v.name}] quiz: speaker ${letter} said "${last}"`);
-    if (await page.locator('.quiz-opt.right, .quiz-opt.wrong').count()) errors.push(`[${v.name}] quiz: speaker button picked an answer`);
-    const box = await page.locator('.quiz-say').first().boundingBox();
-    if (!box || box.width < 40 || box.height < 40) errors.push(`[${v.name}] quiz: speaker button too small ${JSON.stringify(box)}`);
-    await shot(page, `views/${v.name}-7b-quiz-speaker.png`);
+    if (!last || !last.startsWith(letter + '，')) errors.push(`[${v.name}] quiz: tapping ${letter} said "${last}"`);
+    if (!(await page.locator('.quiz-confirm').count())) errors.push(`[${v.name}] quiz: no confirm popup`);
+    if (await page.locator('.quiz-opt.right, .quiz-opt.wrong').count()) errors.push(`[${v.name}] quiz: first tap picked an answer`);
+    for (const sel of ['.qc-yes', '.qc-no']) {
+      const box = await page.locator(sel).boundingBox();
+      if (!box || box.width < 56 || box.height < 56) errors.push(`[${v.name}] quiz: ${sel} too small ${JSON.stringify(box)}`);
+    }
+    await shot(page, `views/${v.name}-7b-quiz-confirm.png`);
+    await page.click('.qc-no');
+    await page.waitForTimeout(250);
+    if (await page.locator('.quiz-confirm').count()) errors.push(`[${v.name}] quiz: ✘ did not close the popup`);
   }
   await page.locator('.quiz-opt').first().click();
+  await page.waitForTimeout(300);
+  await page.click('.qc-yes');
+  await page.waitForTimeout(1600);
+  {
+    // 解說：動畫有畫出來、關鍵詞跟著語音亮起、文字預設收起來
+    const parts = await page.locator('.ex-stage *').count();
+    if (parts < 6) errors.push(`[${v.name}] explain: animation looks empty (${parts})`);
+    if (!(await page.locator('.ex-key.now, .ex-key.seen').count())) {
+      await page.waitForTimeout(2500);
+      if (!(await page.locator('.ex-key.now, .ex-key.seen').count())) errors.push(`[${v.name}] explain: no keyword lit`);
+    }
+    if (await page.locator('.ex-text').isVisible()) errors.push(`[${v.name}] explain: long text visible by default`);
+  }
   await page.waitForTimeout(1600);
   await shot(page, `views/${v.name}-8-explain.png`);
+  await page.evaluate(() => { const b = document.querySelector('#card [data-a=ok]'); b.scrollIntoView(); });
   await page.click('#card [data-a=ok]');
   await page.waitForTimeout(1200);
   await shot(page, `views/${v.name}-9-finish.png`);
@@ -137,6 +157,20 @@ for (const [vi, v] of (QUICK ? [[4, views[4]]] : views.entries())) {
   await page.evaluate(() => openSettings());
   await page.waitForTimeout(500);
   await shot(page, `views/${v.name}-11-settings.png`);
+  await page.context().close();
+}
+
+// 1b) 26 個解說動畫各拍一張
+{
+  const page = await newPage(views[4]);
+  fs.mkdirSync(path.join(out, 'explain'), { recursive: true });
+  const n = await page.evaluate(() => EXPERIMENTS.length);
+  for (let i = 0; i < n; i++) {
+    const id = await page.evaluate(i => { const e = EXPERIMENTS[i]; App.run = { fails: 0, quizOk: false, started: Date.now() }; explainCard(e, e.quiz.options.find(o => o.ok)); return e.id; }, i);
+    await page.waitForTimeout(i % 2 ? 1300 : 2600);
+    await page.locator('.ex-stage').screenshot({ path: path.join(out, 'explain', `${String(i + 1).padStart(2, '0')}-${id}.png`) });
+    if (await page.evaluate(() => document.querySelectorAll('.ex-stage *').length) < 6) errors.push(`[explain] ${id}: animation empty`);
+  }
   await page.context().close();
 }
 

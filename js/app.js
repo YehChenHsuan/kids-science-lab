@@ -360,13 +360,12 @@ function quizCard(exp) {
     ${canTalk ? '<button class="btn quiz-listen" data-a="listen">🔊 再聽一次題目</button>' : ''}
     <div class="quiz-opts">${opts.map((o, k) => `
       <div class="quiz-row">
-        ${canTalk ? `<button class="quiz-say" data-k="${k}" aria-label="聽聽看選項 ${letters[k]}">🔊</button>` : ''}
         <button class="quiz-opt" data-k="${k}"><span class="abc">${letters[k]}</span><span class="e">${o.e || ''}</span><span>${o.t}</span></button>
       </div>`).join('')}
     </div>
-    <p style="font-size:.95rem;color:#6a6f8e;margin-top:10px">${canTalk ? '按 🔊 可以聽選項，' : ''}想一想，選一個你覺得對的答案！</p>`);
+    <p style="font-size:.95rem;color:#6a6f8e;margin-top:10px">點一個答案，會先唸給你聽，再按 ✔ 決定！</p>`);
   c.dataset.say = `${q.q}。` + opts.map((o, k) => optSay(o, k) + '。').join('') + '你覺得是哪一個呢？';
-  let answered = false, readTok = 0;
+  let answered = false, readTok = 0, confirmBox = null;
   const rows = $$('.quiz-row', c);
   const clearReading = () => rows.forEach(r => r.classList.remove('reading'));
   // 依序唸題目和每個選項，唸到哪個選項就把它亮起來
@@ -374,36 +373,56 @@ function quizCard(exp) {
     const my = ++readTok; clearReading();
     await Voice.speak(q.q);
     for (let k = 0; k < opts.length; k++) {
-      if (my !== readTok || answered) return;
+      if (my !== readTok || answered || confirmBox) return;
       rows[k].classList.add('reading');
       await Voice.speak(optSay(opts[k], k));
       rows[k].classList.remove('reading');
     }
-    if (my === readTok && !answered) Voice.speak('你覺得是哪一個呢？選一個吧！');
+    if (my === readTok && !answered && !confirmBox) Voice.speak('你覺得是哪一個呢？點一下答案聽聽看！');
   };
-  App.cardReplay = readAll;
+  App.cardReplay = () => { if (confirmBox) Voice.speak(confirmBox.dataset.say); else readAll(); };
   if (canTalk) readAll();
   cardBtn(c, '[data-a=listen]', () => { if (!answered) readAll(); });
-  $$('.quiz-say', c).forEach(b => b.addEventListener('click', () => {
-    if (answered) return;
-    const k = +b.dataset.k;
-    readTok++; clearReading();
-    rows[k].classList.add('reading');
-    Voice.speak(optSay(opts[k], k)).then(() => rows[k].classList.remove('reading'));
-  }));
-  $$('.quiz-opt', c).forEach(b => b.addEventListener('click', () => {
+
+  const closeConfirm = () => { if (confirmBox) { confirmBox.remove(); confirmBox = null; } clearReading(); };
+  const commit = k => {
     if (answered) return; answered = true;
-    readTok++; clearReading(); Voice.stop();
-    const o = opts[+b.dataset.k];
+    closeConfirm(); Voice.stop();
+    const o = opts[k];
     App.run.quizOk = !!o.ok;
     $$('.quiz-opt', c).forEach(x => {
       const ox = opts[+x.dataset.k];
-      if (ox.ok) x.classList.add('right'); else if (x === b) x.classList.add('wrong'); else x.classList.add('dim');
+      if (ox.ok) x.classList.add('right'); else if (+x.dataset.k === k) x.classList.add('wrong'); else x.classList.add('dim');
     });
-    $$('.quiz-say', c).forEach(x => { x.disabled = true; });
     if (o.ok) Sfx.correct(); else Sfx.wrong();
     setTimeout(() => explainCard(exp, o), 1100);
-  }));
+  };
+  // 第一次點選項：先唸出這個選項，再跳出 ✔ / ✘ 讓小朋友確定
+  const ask = k => {
+    if (answered) return;
+    readTok++; closeConfirm();
+    const o = opts[k];
+    rows[k].classList.add('reading');
+    const say = `${optSay(o, k)}。你要選這個嗎？`;
+    confirmBox = H('div', { class: 'quiz-confirm', role: 'dialog', 'aria-label': '確定要選這個答案嗎？' }, $('#overlay'));
+    confirmBox.dataset.say = say;
+    confirmBox.innerHTML = `
+      <div class="qc-panel">
+        <div class="qc-opt"><span class="abc">${letters[k]}</span><span class="e">${o.e || ''}</span><span>${o.t}</span></div>
+        <button class="qc-listen" aria-label="再聽一次">🔊</button>
+        <p class="qc-ask">要選這個嗎？</p>
+        <div class="qc-btns">
+          <button class="qc-no" aria-label="不要，再想想">✘</button>
+          <button class="qc-yes" aria-label="就選這個">✔</button>
+        </div>
+      </div>`;
+    confirmBox.querySelector('.qc-yes').addEventListener('click', () => commit(k));
+    confirmBox.querySelector('.qc-no').addEventListener('click', () => { Sfx.click(); Voice.stop(); closeConfirm(); });
+    confirmBox.querySelector('.qc-listen').addEventListener('click', () => { Sfx.click(); Voice.speak(say); });
+    Sfx.click();
+    Voice.speak(say);
+  };
+  $$('.quiz-opt', c).forEach(b => b.addEventListener('click', () => ask(+b.dataset.k)));
 }
 
 function explainCard(exp, chosen) {
@@ -411,18 +430,47 @@ function explainCard(exp, chosen) {
   const head = chosen.ok ? '答對了！你好厲害！' : '差一點點！沒關係，我們一起來看看。';
   const ans = chosen.ok ? '' : `正確答案是：「${right.t}」。`;
   const say = `${head}${ans}${exp.explain}${exp.fact ? '。' + exp.fact : ''}`;
+  const def = (typeof EXPLAIN_ANIM !== 'undefined' && EXPLAIN_ANIM[exp.id]) || { keys: [] };
+  const keys = def.keys.map(k => Array.isArray(k) ? { t: k[0], m: k[1] } : { t: k, m: k });
   const c = card(`
-    <div class="big-emoji">${chosen.ok ? '🥳' : '💡'}</div>
-    <h2>${head}</h2>
-    ${ans ? `<p class="goal">${ans}</p>` : ''}
-    <p style="text-align:left">🔬 <b>原理是這樣的：</b>${exp.explain}</p>
-    ${exp.fact ? `<p class="fact">🌏 <b>生活中的科學：</b>${exp.fact}</p>` : ''}
+    <div class="ex-head"><span class="ex-emo">${chosen.ok ? '🥳' : '💡'}</span><h2>${chosen.ok ? '答對了！' : '差一點點！'}</h2></div>
+    ${ans ? `<div class="ex-ans"><b>✔</b><span class="e">${right.e || ''}</span><span>${right.t}</span></div>` : ''}
+    <div class="ex-stage-wrap"><svg class="ex-stage" viewBox="0 0 400 240" role="img" aria-label="${exp.title}的原理動畫"><rect width="400" height="240" rx="18" fill="#f4f9ff"/></svg></div>
+    <div class="ex-keys">${keys.map((k, i) => `<span class="ex-key" data-i="${i}">${k.t}</span>`).join('')}${exp.fact && def.life ? `<span class="ex-key ex-life" data-life="1">🌏 ${def.life}</span>` : ''}</div>
     <div class="card-actions">
       <button class="btn" data-a="again">🔊 再聽一次</button>
       <button class="btn btn-big btn-green" data-a="ok">我聽懂了 👍</button>
-    </div>`, { say });
-  cardBtn(c, '[data-a=again]', () => Voice.speak(say));
-  cardBtn(c, '[data-a=ok]', () => finishCard(exp));
+    </div>
+    <button class="ex-text-toggle" data-a="text">📄 文字說明（給大人）</button>
+    <div class="ex-text" hidden><p>🔬 ${exp.explain}</p>${exp.fact ? `<p>🌏 ${exp.fact}</p>` : ''}</div>`);
+  c.dataset.say = say;
+  const stage = c.querySelector('.ex-stage');
+  playExplainAnim(exp.id, stage);
+  const chips = $$('.ex-key', c);
+  const split = s => (String(s).match(/[^。！？!?]+[。！？!?]*/g) || []).map(x => x.trim()).filter(Boolean);
+  const lines = [...split(head + ans).map(t => ({ t })), ...split(exp.explain).map(t => ({ t })), ...split(exp.fact || '').map(t => ({ t, life: true }))];
+  let tok = 0;
+  const light = line => chips.forEach(ch => {
+    const hit = ch.dataset.life ? !!line.life : line.t.includes(keys[+ch.dataset.i].m);
+    ch.classList.toggle('now', hit);
+    if (hit) ch.classList.add('seen');
+  });
+  const narrate = async () => {
+    const my = ++tok;
+    chips.forEach(ch => ch.classList.remove('now', 'seen'));
+    if (!Voice.supported || !Store.settings.voice) { chips.forEach(ch => ch.classList.add('seen')); return; }
+    for (const line of lines) {
+      if (my !== tok || !stage.isConnected) return;
+      light(line);
+      await Voice.speak(line.t);
+    }
+    if (my === tok) chips.forEach(ch => { ch.classList.remove('now'); ch.classList.add('seen'); });
+  };
+  App.cardReplay = narrate;
+  narrate();
+  cardBtn(c, '[data-a=again]', narrate);
+  cardBtn(c, '[data-a=text]', () => { const t = c.querySelector('.ex-text'); t.hidden = !t.hidden; });
+  cardBtn(c, '[data-a=ok]', () => { tok++; Voice.stop(); finishCard(exp); });
 }
 
 function finishCard(exp) {

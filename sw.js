@@ -3,7 +3,7 @@ const CACHE = 'meow-lab-v4';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css',
   'js/core.js', 'js/sprites.js', 'js/art.js', 'js/exp-water.js', 'js/exp-light.js', 'js/exp-elec.js',
-  'js/exp-force.js', 'js/exp-sound.js', 'js/exp-life.js', 'js/app.js',
+  'js/exp-force.js', 'js/exp-sound.js', 'js/exp-life.js', 'js/explain-anim.js', 'js/app.js',
   'icons/icon.svg', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
 ];
 self.addEventListener('install', e => {
