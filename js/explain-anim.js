@@ -647,7 +647,8 @@ function playExplainAnim(id, svg) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const step = now => {
     if (!alive || !svg.isConnected) return;
-    try { tick(reduce ? 2.2 : (now - t0) / 1000); } catch (e) { console.error('explain anim', id, e); return; }
+    // 第一格的時間可能比 t0 早一點，不能是負的
+    try { tick(reduce ? 2.2 : Math.max(0, (now - t0) / 1000)); } catch (e) { console.error('explain anim', id, e); return; }
     if (!reduce) requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
