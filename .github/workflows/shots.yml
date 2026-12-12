@@ -1,0 +1,32 @@
+name: Smoke test and screenshots
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: |
+          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright@1.49.1 >/dev/null
+          npx playwright install --with-deps chromium
+      - name: Run smoke test
+        run: NODE_PATH=/tmp/pw/node_modules node tests/smoke.mjs
+      - name: Publish screenshots to the shots branch
+        if: always()
+        run: |
+          cd out
+          git init -q
+          git config user.name "shots-bot"
+          git config user.email "shots-bot@users.noreply.github.com"
+          git checkout -q -b shots
+          git add -A
+          git commit -qm "screenshots for ${GITHUB_SHA}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" shots

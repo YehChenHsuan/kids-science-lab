@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fbcff"/><stop offset="1" stop-color="#4a7fe0"/></linearGradient></defs><rect width="512" height="512" rx="110" fill="url(#g)"/><circle cx="256" cy="250" r="190" fill="#fff6dc"/><g transform="translate(76 66) scale(3.6)">
+      <ellipse cx="50" cy="96" rx="28" ry="4" fill="rgba(0,0,0,.12)"/>
+      <path d="M26 92 Q24 70 34 62 L66 62 Q76 70 74 92 Z" fill="#ffffff" stroke="#c9d3e6" stroke-width="2"/>
+      <path d="M50 64 L50 92" stroke="#c9d3e6" stroke-width="2"/>
+      <circle cx="44" cy="74" r="2" fill="#9fb0cc"/><circle cx="44" cy="83" r="2" fill="#9fb0cc"/>
+      <rect x="56" y="70" width="10" height="9" rx="2" fill="#dbe8ff" stroke="#9fb0cc"/>
+      <path d="M58 70 L58 66 M61 70 L61 64 M64 70 L64 67" stroke="#ff6b8a" stroke-width="2" stroke-linecap="round"/>
+      <path d="M24 26 L30 6 L44 20 Z" fill="#ffb347" stroke="#e08a1e" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M76 26 L70 6 L56 20 Z" fill="#ffb347" stroke="#e08a1e" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M29 22 L31 12 L38 19 Z" fill="#ffd9e0"/><path d="M71 22 L69 12 L62 19 Z" fill="#ffd9e0"/>
+      <ellipse cx="50" cy="40" rx="30" ry="26" fill="#ffb347" stroke="#e08a1e" stroke-width="2"/>
+      <path d="M40 16 Q44 22 42 28 M50 15 L50 26 M60 16 Q56 22 58 28" stroke="#e08a1e" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <ellipse cx="50" cy="52" rx="18" ry="12" fill="#fff1dc"/>
+      <rect x="25" y="29" width="50" height="17" rx="8" fill="rgba(160,220,255,.55)" stroke="#3f6fd1" stroke-width="3"/>
+      <path d="M50 30 L50 45" stroke="#3f6fd1" stroke-width="3"/>
+      <circle cx="38" cy="38" r="5" fill="#2b2d42"/><circle cx="62" cy="38" r="5" fill="#2b2d42"/>
+      <circle cx="39.6" cy="36.2" r="1.8" fill="#fff"/><circle cx="63.6" cy="36.2" r="1.8" fill="#fff"/>
+      <ellipse cx="50" cy="51" rx="3.2" ry="2.3" fill="#ff6b8a"/>
+      <path class="mouth" d="M44 57 Q47 61 50 57 Q53 61 56 57" stroke="#2b2d42" stroke-width="2" fill="#ff9fb2" stroke-linecap="round"/>
+      <path d="M22 50 L34 52 M22 56 L34 55 M78 50 L66 52 M78 56 L66 55" stroke="#c97a2a" stroke-width="1.5" stroke-linecap="round"/>
+      <circle cx="31" cy="56" r="4" fill="#ff9fb2" opacity=".55"/><circle cx="69" cy="56" r="4" fill="#ff9fb2" opacity=".55"/>
+    </g></svg>

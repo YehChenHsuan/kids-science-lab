@@ -1,2 +1,16 @@
-# kids-science-lab
-喵博士小小科學實驗室：給 6 歲以上小朋友的 24 個互動科學實驗
+# 喵博士科學實驗室
+
+給 6 歲以上小朋友的互動科學實驗網頁遊戲。手機、平板、電腦都能玩，可安裝成 App（PWA）離線使用。
+
+- 26 個實驗，6 大主題：水的祕密、光與顏色、電與磁、力與運動、聲音、生命與變化
+- 喵博士一步一步提示：照著提示做一定成功；做不一樣的選擇會看到失敗結果和原因
+- 成功後先出題讓孩子選，不管對錯都講解原理，並用裝置內建的中文（台灣）語音唸出來
+- 星星、發現圖鑑、主題徽章；進度只存在這台裝置
+
+純 HTML / CSS / JavaScript，不需要建置，直接開 `index.html` 或放到任何靜態網站即可。
+
+## 部署到 GitHub Pages
+1. 把這個 repo 設為 Public（Settings → General → Danger Zone → Change visibility），或使用付費方案的私人 Pages。
+2. Settings → Pages → Source 選「GitHub Actions」。
+3. Settings → Secrets and variables → Actions → Variables，新增 `PAGES_ENABLED` = `true`。
+4. 推送到 main（或在 Actions 手動執行「Deploy to GitHub Pages」）就會自動上線。
