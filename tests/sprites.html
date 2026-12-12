@@ -1,0 +1,17 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><title>sprites</title>
+<link rel="stylesheet" href="../css/style.css">
+<style>body{margin:0;background:#e9f4ff;overflow:auto}#m{display:flex;gap:20px;padding:10px}#m div{width:220px;height:220px}</style></head>
+<body><div id="m"><div id="a"></div><div id="b" style="width:96px;height:96px"></div></div>
+<svg id="st" viewBox="0 0 800 500" width="1200" height="750"></svg>
+<script src="../js/core.js"></script><script src="../js/sprites.js"></script><script src="../js/art.js"></script>
+<script>
+document.getElementById('a').innerHTML = Art.mascot();
+document.getElementById('b').innerHTML = Art.mascot();
+const st = document.getElementById('st');
+const sc = S('g', { class: 'scene' }, st);
+Art.room(sc);
+const keys = Object.keys(SPRITE_MAP);
+keys.forEach((k, i) => { E(k, 60 + (i % 9) * 85, 70 + Math.floor(i / 9) * 92, 72, sc); });
+const b = Art.beaker(sc, 690, 470, 120, 150, { level: .55 });
+setTimeout(() => { Art.depth(sc); window.__ready = true; }, 100);
+</script></body></html>

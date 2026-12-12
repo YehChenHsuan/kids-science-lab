@@ -42,12 +42,10 @@ defineExperiment({
     const egg = S('g', {}, svg);
     const chute = S('g', {}, egg);
     const body = S('g', {}, egg);
-    S('ellipse', { cx: 0, cy: 0, rx: 26, ry: 34, fill: '#fff8e7', stroke: '#d9c7a0', 'stroke-width': 3 }, body);
-    S('circle', { cx: -9, cy: -6, r: 4, fill: '#2b2d42' }, body);
-    S('circle', { cx: 9, cy: -6, r: 4, fill: '#2b2d42' }, body);
-    S('circle', { cx: -15, cy: 6, r: 4, fill: '#ff9fb2', opacity: .6 }, body);
-    S('circle', { cx: 15, cy: 6, r: 4, fill: '#ff9fb2', opacity: .6 }, body);
-    S('path', { d: 'M-6 6 Q0 12 6 6', stroke: '#2b2d42', 'stroke-width': 2.5, fill: 'none', 'stroke-linecap': 'round' }, body);
+    S('ellipse', { cx: 0, cy: 0, rx: 26, ry: 34, fill: 'url(#sp-egg)', stroke: '#c49a6c', 'stroke-width': 2.5 }, body);
+    S('g', { html: `${aEye(-9, -4, 4.6, 5.8)}${aEye(9, -4, 4.6, 5.8)}${blush(-16, 8, .7)}${blush(16, 8, .7)}
+      <path d="M-3.5 7 Q0 11.5 3.5 7 Z" fill="#e8607a" stroke="#8e3a2a" stroke-width="1.2" stroke-linejoin="round"/>
+      <ellipse cx="-12" cy="-20" rx="5" ry="8" fill="#fff" opacity=".7" transform="rotate(25 -12 -20)"/>` }, body);
     const crack = S('path', { d: 'M-25 -2 L-14 6 L-6 -6 L4 6 L13 -4 L25 3', stroke: '#8a6d3b', 'stroke-width': 3, fill: 'none', opacity: 0 }, body);
     const START_X = 215, START_Y = 196;
     setPos(egg, START_X, START_Y);

@@ -235,6 +235,8 @@ function H(tag, attrs = {}, parent = null) {
 }
 // emoji 文字（置中）
 function E(ch, x, y, size, parent, extra = {}) {
+  const spr = (typeof SPRITE_MAP !== 'undefined') && SPRITE_MAP[ch];
+  if (spr) return spriteUse(spr, ch, x, y, size, parent, extra);
   return S('text', Object.assign({ x, y, 'font-size': size, 'text-anchor': 'middle', 'dominant-baseline': 'central', text: ch, class: 'emo' }, extra), parent);
 }
 // 舞台上的中文字

@@ -1,8 +1,8 @@
 /* 離線快取：先用快取，同時在背景更新 */
-const CACHE = 'meow-lab-v1';
+const CACHE = 'meow-lab-v2';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css',
-  'js/core.js', 'js/art.js', 'js/exp-water.js', 'js/exp-light.js', 'js/exp-elec.js',
+  'js/core.js', 'js/sprites.js', 'js/art.js', 'js/exp-water.js', 'js/exp-light.js', 'js/exp-elec.js',
   'js/exp-force.js', 'js/exp-sound.js', 'js/exp-life.js', 'js/app.js',
   'icons/icon.svg', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
 ];

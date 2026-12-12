@@ -38,6 +38,18 @@ const browser = await chromium.launch();
   await page.close();
 }
 
+const QUICK = !!process.env.QUICK;
+// 插畫總表
+{
+  const page = await browser.newPage({ viewport: { width: 1220, height: 1000 } });
+  page.on('pageerror', e => errors.push(`[sprites] pageerror: ${e.message}`));
+  page.on('console', m => { if (m.type() === 'error') errors.push(`[sprites] console: ${m.text()}`); });
+  await page.goto(URL + 'tests/sprites.html');
+  await page.waitForFunction(() => window.__ready === true);
+  await page.screenshot({ path: path.join(out, 'sprites.png'), fullPage: true });
+  await page.close();
+}
+
 const views = [
   { name: 'phone-portrait', viewport: { width: 390, height: 844 }, mobile: true },
   { name: 'phone-landscape', viewport: { width: 844, height: 390 }, mobile: true },
@@ -57,7 +69,7 @@ async function newPage(v) {
 }
 const shot = (page, file) => page.screenshot({ path: path.join(out, file) });
 
-for (const [vi, v] of views.entries()) {
+for (const [vi, v] of (QUICK ? [[4, views[4]]] : views.entries())) {
   const page = await newPage(v);
   await shot(page, `views/${v.name}-1-title.png`);
   await page.click('#btn-start');
@@ -97,7 +109,7 @@ for (const [vi, v] of views.entries()) {
 }
 
 // 2) 每一個實驗都打開、按開始、按提示，確認沒有錯誤
-for (const v of [views[0], views[1], views[4]]) {
+for (const v of (QUICK ? [views[4]] : [views[0], views[1], views[4]])) {
   const page = await newPage(v);
   await page.click('#btn-start');
   const n = await page.evaluate(() => EXPERIMENTS.length);

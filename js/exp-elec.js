@@ -244,14 +244,14 @@ defineExperiment({
     ctx.room();
     const C = [180, 250], R = 80;
     // 小朋友
-    S('path', { d: 'M60 420 Q60 345 130 335 L230 335 Q300 345 300 420 Z', fill: '#4d96ff', stroke: '#2f6fd1', 'stroke-width': 4 }, svg);
+    S('path', { d: 'M60 420 Q60 345 130 335 L230 335 Q300 345 300 420 Z', fill: '#7cc0ff', stroke: '#3f7fd0', 'stroke-width': 3.5 }, svg);
+    S('path', { d: 'M240 340 Q296 352 298 420 L250 420 Q256 380 240 340Z', fill: '#5a9fec' }, svg);
     S('rect', { x: 162, y: 318, width: 36, height: 26, fill: '#ffd9b3' }, svg);
-    S('circle', { cx: C[0], cy: C[1], r: R, fill: '#ffd9b3', stroke: '#e0b48a', 'stroke-width': 4 }, svg);
-    S('circle', { cx: 152, cy: 262, r: 7, fill: '#2b2d42' }, svg);
-    S('circle', { cx: 208, cy: 262, r: 7, fill: '#2b2d42' }, svg);
-    S('circle', { cx: 140, cy: 285, r: 9, fill: '#ff9fb2', opacity: .6 }, svg);
-    S('circle', { cx: 220, cy: 285, r: 9, fill: '#ff9fb2', opacity: .6 }, svg);
-    S('path', { d: 'M160 292 Q180 310 200 292', stroke: '#2b2d42', 'stroke-width': 4, fill: 'none', 'stroke-linecap': 'round' }, svg);
+    S('circle', { cx: C[0], cy: C[1], r: R, fill: '#ffe6d4', stroke: '#d98c6a', 'stroke-width': 3.5 }, svg);
+    S('path', { d: `M${C[0] + 50} ${C[1] - 62} Q${C[0] + 98} ${C[1]} ${C[0] + 44} ${C[1] + 66} Q${C[0] + 20} ${C[1] + 80} ${C[0]} ${C[1] + 80} Q${C[0] + 64} ${C[1] + 40} ${C[0] + 50} ${C[1] - 62} Z`, fill: '#f6c39f', opacity: .7 }, svg);
+    S('g', { html: `${aEye(150, 268, 11, 14)}${aEye(210, 268, 11, 14)}${blush(134, 292, 1.6)}${blush(226, 292, 1.6)}
+      <path d="M170 296 Q180 297 190 296 Q188 310 180 310 Q172 310 170 296Z" fill="#e8607a" stroke="#8e3a2a" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M174 305 Q180 302 186 305" stroke="#ff9fb2" stroke-width="2.5" fill="none" stroke-linecap="round"/>` }, svg);
     // 頭髮
     S('path', { d: `M${C[0] - 86} ${C[1] + 6} A86 86 0 0 1 ${C[0] + 86} ${C[1] + 6} Q${C[0]} ${C[1] - 40} ${C[0] - 86} ${C[1] + 6} Z`, fill: '#6b4423' }, svg);
     const hair = S('g', { stroke: '#6b4423', 'stroke-width': 6, fill: 'none', 'stroke-linecap': 'round' }, svg);

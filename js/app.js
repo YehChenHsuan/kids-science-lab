@@ -226,6 +226,7 @@ function startExperiment(exp, isRetry, preview = false) {
   App.ctx = ctx;
   ctx.svg = S('g', { class: 'scene' }, stage);
   try { exp.setup(ctx); } catch (err) { console.error(err); ctx.step('這個實驗出了點小問題，請按右上角的 🔄 再試一次。'); }
+  { const sc = ctx.svg; setTimeout(() => { if (sc.isConnected) Art.depth(sc); }, 60); }
   if (preview) { ctx.lock(true); Voice.stop(); }
   if (isRetry) Sfx.pop();
 }

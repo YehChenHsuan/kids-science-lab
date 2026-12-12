@@ -58,14 +58,9 @@ defineExperiment({
     const colorLayer = S('g', { 'clip-path': `url(#${clipId})` }, frog);
     const colored = frogShapes(colorLayer, '#ffffff');
     // 眼睛、嘴巴、腮紅
-    [-46, 46].forEach(x => {
-      S('circle', { cx: x, cy: -86, r: 15, fill: '#fff', stroke: '#2b2d42', 'stroke-width': 3 }, frog);
-      S('circle', { cx: x + 3, cy: -86, r: 8, fill: '#2b2d42' }, frog);
-      S('circle', { cx: x + 6, cy: -89, r: 3, fill: '#fff' }, frog);
-    });
-    S('path', { d: 'M-34 -22 Q0 6 34 -22', stroke: '#2b2d42', 'stroke-width': 5, fill: 'none', 'stroke-linecap': 'round' }, frog);
-    S('circle', { cx: -56, cy: -26, r: 9, fill: '#ff9fb2', opacity: .6 }, frog);
-    S('circle', { cx: 56, cy: -26, r: 9, fill: '#ff9fb2', opacity: .6 }, frog);
+    S('g', { html: `${aEye(-46, -84, 10.5, 12.5, 'sp-irisBrown', '#2b2238')}${aEye(46, -84, 10.5, 12.5, 'sp-irisBrown', '#2b2238')}
+      ${blush(-58, -26, 1.5)}${blush(58, -26, 1.5)}
+      <path d="M-14 -24 Q-7 -14 0 -22 Q7 -14 14 -24" stroke="#2b2d42" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>` }, frog);
     Art.label(svg, '幫青蛙塗上綠色', 640, 60, { size: 20, w: 180 });
 
     // 調色杯
