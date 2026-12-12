@@ -100,6 +100,10 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 }
 .game-title span:first-child { color: var(--sun); text-shadow: 0 4px 0 #c47d00, 0 8px 18px rgba(30,60,140,.3); font-size: .75em; }
 .title-sub { margin: 0; font-size: clamp(1rem, 3.6vmin, 1.3rem); font-weight: 700; color: #234; background: rgba(255,255,255,.7); padding: .3em .9em; border-radius: 999px; }
+.museum-back {
+  position: absolute; z-index: 2; top: calc(12px + var(--safe-t)); left: calc(12px + var(--safe-l));
+  background: #fff; min-height: 44px; white-space: nowrap;
+}
 .title-row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
 .install-tip {
   position: absolute; bottom: calc(14px + var(--safe-b)); left: 50%; transform: translateX(-50%);

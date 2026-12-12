@@ -26,6 +26,30 @@ window.addEventListener('popstate', () => {
 document.addEventListener('pointerdown', () => Sfx.unlock(), { capture: true });
 Voice.onSpeaking(on => { const c = $('#guide-cat'); if (c) c.classList.toggle('talking', on); });
 
+/* ================= 自然博物館大廳 =================
+   實驗室是「自然博物館」首頁的第三個展館：
+   - 被首頁用內嵌畫面打開時，載入完成要通知首頁收起讀取畫面，按「回博物館」請首頁切回大廳。
+   - 直接打開實驗室網址時，同一個網站上的博物館首頁在 ../3d-museum-games/。 */
+const Museum = {
+  embedded: (() => { try { return window.parent !== window && window.parent.location.origin === location.origin; } catch (e) { return false; } })(),
+  get onSite() { return /\.github\.io$/.test(location.hostname); },
+  tell(type) { try { window.parent.postMessage({ type }, location.origin); } catch (e) { } },
+  back() {
+    Sfx.click(); Voice.stop();
+    if (this.embedded) this.tell('museum:hub');
+    else location.href = '../3d-museum-games/';
+  },
+  init() {
+    const b = $('#btn-museum');
+    if (!b || !(this.embedded || this.onSite)) return;
+    b.hidden = false;
+    b.addEventListener('click', () => this.back());
+    if (this.embedded) document.body.classList.add('in-museum');
+  },
+};
+// 離開頁面時把還在唸的語音停掉（有些瀏覽器換頁後還會繼續唸）
+window.addEventListener('pagehide', () => { try { speechSynthesis.cancel(); } catch (e) { } });
+
 /* ================= 標題 ================= */
 function initTitle() {
   $('#title-mascot').innerHTML = Art.mascot();
@@ -47,7 +71,7 @@ function initTitle() {
   let deferred = null;
   window.addEventListener('beforeinstallprompt', e => {
     e.preventDefault(); deferred = e;
-    if (!Store.data.installDismissed) $('#install-tip').hidden = false;
+    if (!Store.data.installDismissed && !Museum.embedded) $('#install-tip').hidden = false;
   });
   $('#btn-install').addEventListener('click', async () => {
     $('#install-tip').hidden = true;
@@ -601,6 +625,7 @@ function applySettings() { document.body.classList.toggle('big-text', !!Store.se
 function boot() {
   applySettings();
   initTitle();
+  Museum.init();
   try { history.replaceState({ s: 'title' }, ''); } catch (e) { }
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     navigator.serviceWorker.register('sw.js').catch(() => { });
@@ -611,5 +636,6 @@ function boot() {
     document.removeEventListener('click', once, true);
   }, true);
   window.__labReady = true;
+  if (Museum.embedded) Museum.tell('museum:ready');
 }
 boot();
