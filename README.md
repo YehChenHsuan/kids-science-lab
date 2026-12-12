@@ -10,7 +10,7 @@
 純 HTML / CSS / JavaScript，不需要建置，直接開 `index.html` 或放到任何靜態網站即可。
 
 ## 部署到 GitHub Pages
-1. 把這個 repo 設為 Public（Settings → General → Danger Zone → Change visibility），或使用付費方案的私人 Pages。
-2. Settings → Pages → Source 選「GitHub Actions」。
-3. Settings → Secrets and variables → Actions → Variables，新增 `PAGES_ENABLED` = `true`。
-4. 推送到 main（或在 Actions 手動執行「Deploy to GitHub Pages」）就會自動上線。
+1. 把這個 repo 設為 Public（Settings → General → 最下面 Danger Zone → Change visibility → Public）。
+2. Settings → Pages → Build and deployment 的 Source 選「GitHub Actions」。
+3. 到 Actions → 「Deploy to GitHub Pages」→ Run workflow（之後每次推送到 main 都會自動上線）。
+4. 網址：https://yehchenhsuan.github.io/kids-science-lab/
