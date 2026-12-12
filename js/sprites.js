@@ -58,7 +58,7 @@ function aEye(cx, cy, rx, ry, iris = 'sp-irisBrown', line = '#3a2418') {
   <ellipse cx="${f(cx)}" cy="${f(cy + ry * .2)}" rx="${f(rx * .4)}" ry="${f(ry * .42)}" fill="${line}" opacity=".85"/>
   <ellipse cx="${f(cx - rx * .3)}" cy="${f(cy - ry * .32)}" rx="${f(rx * .42)}" ry="${f(ry * .34)}" fill="#fff"/>
   <circle cx="${f(cx + rx * .38)}" cy="${f(cy + ry * .42)}" r="${f(rx * .2)}" fill="#fff" opacity=".9"/>
-  <path d="M${f(cx - rx - 1.6)} ${f(cy - ry * .55)} Q${f(cx)} ${f(cy - ry * 1.35)} ${f(cx + rx + 1.6)} ${f(cy - ry * .55)}" stroke="${line}" stroke-width="${f(rx * .42)}" fill="none" stroke-linecap="round"/>`;
+  <path d="M${f(cx - rx - 1.2)} ${f(cy - ry * .5)} Q${f(cx)} ${f(cy - ry * 1.22)} ${f(cx + rx + 1.2)} ${f(cy - ry * .5)}" stroke="${line}" stroke-width="${f(rx * .3)}" fill="none" stroke-linecap="round"/>`;
 }
 // 腮紅（含日系斜線）
 function blush(cx, cy, s = 1) {
@@ -178,13 +178,16 @@ const SPRITES = {
   <ellipse cx="44" cy="38" rx="8" ry="2.5" fill="#fff" opacity=".45"/>`,
 
   pointDown: `
-  <path d="M25 30 Q24 12 40 10 L62 10 Q76 12 76 28 L76 40 Q76 50 66 52 L58 52 L58 52 Z" ${HAND}/>
-  <path d="M42 40 L42 86 Q42 95 50 95 Q58 95 58 86 L58 40 Z" ${HAND}/>
-  <path d="M58 38 Q70 36 70 44 Q70 52 58 52 M58 46 Q72 46 72 54" fill="none" stroke="#c98760" stroke-width="2"/>
-  <path d="M25 28 Q16 34 22 46 Q28 54 42 52" ${HAND}/>
-  <ellipse cx="50" cy="86" rx="5" ry="5.5" fill="#ffe9de" stroke="#d6a080" stroke-width="1.2"/>
-  <path d="M46 48 L46 78" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".5"/>
-  <path d="M32 18 Q40 13 52 13" stroke="#fff" stroke-width="2.5" stroke-linecap="round" fill="none" opacity=".5"/>`,
+  <g transform="rotate(180 50 50)">
+  <rect x="30" y="4" width="15" height="54" rx="7.5" ${HAND}/>
+  <path d="M28 56 Q28 44 40 44 L66 44 Q76 44 76 56 L76 72 Q76 94 52 94 Q28 94 28 72 Z" ${HAND}/>
+  <rect x="44" y="40" width="12" height="17" rx="6" ${HAND}/>
+  <rect x="55" y="42" width="11.5" height="17" rx="5.75" ${HAND}/>
+  <rect x="65.5" y="46" width="10.5" height="15" rx="5.25" ${HAND}/>
+  <path d="M30 70 Q40 58 58 62 Q64 64 60 70 Q50 74 36 78" ${HAND}/>
+  <ellipse cx="37.5" cy="10" rx="4.5" ry="4" fill="#ffe9de" stroke="#d6a080" stroke-width="1.2"/>
+  <path d="M34 18 L34 48" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".5"/>
+  </g>`,
 
   hand: `
   <path d="M30 58 Q14 46 16 40 Q19 34 27 40 L34 48 Z" ${HAND}/>

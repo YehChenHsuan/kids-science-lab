@@ -212,6 +212,7 @@ function S(tag, attrs = {}, parent = null) {
     const v = attrs[k];
     if (v === null || v === undefined) continue;
     if (k === 'text') el.textContent = v;
+    else if (k === 'html') el.innerHTML = v;
     else if (k === 'style' && typeof v === 'object') Object.assign(el.style, v);
     else el.setAttribute(k, v);
   }
