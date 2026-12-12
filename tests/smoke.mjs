@@ -164,6 +164,11 @@ for (const [vi, v] of (QUICK ? [[4, views[4]]] : views.entries())) {
 {
   const page = await newPage(views[4]);
   fs.mkdirSync(path.join(out, 'explain'), { recursive: true });
+  await page.click('#btn-start');
+  await page.evaluate(() => openLab(EXPERIMENTS[0]));
+  await page.waitForTimeout(300);
+  await page.click('#card [data-a=go]');
+  await page.waitForTimeout(500);
   const n = await page.evaluate(() => EXPERIMENTS.length);
   for (let i = 0; i < n; i++) {
     const id = await page.evaluate(i => { const e = EXPERIMENTS[i]; App.run = { fails: 0, quizOk: false, started: Date.now() }; explainCard(e, e.quiz.options.find(o => o.ok)); return e.id; }, i);
