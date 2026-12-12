@@ -15,6 +15,8 @@ const ElecKit = {
     S('rect', { x: x - 30, y: y - 50, width: 60, height: 100, rx: 10, fill: '#2b2d42' }, g);
     S('rect', { x: x - 30, y: y - 50, width: 60, height: 38, rx: 10, fill: '#f4b400' }, g);
     S('rect', { x: x - 30, y: y - 24, width: 60, height: 12, fill: '#f4b400' }, g);
+    S('rect', { x: x - 23, y: y - 44, width: 6, height: 88, rx: 3, fill: '#fff', opacity: .22 }, g);
+    S('rect', { x: x + 14, y: y - 46, width: 12, height: 92, rx: 6, fill: '#000', opacity: .12 }, g);
     T('+', x, y - 32, 28, g);
     T('−', x, y + 22, 28, g, { fill: '#fff' });
     return g;
@@ -122,8 +124,13 @@ defineExperiment({
       S('path', { d: 'M-28 0 L-54 -20 L-54 20 Z', fill: COLORS[i], stroke: '#fff', 'stroke-width': 3, 'stroke-linejoin': 'round' }, body);
       S('ellipse', { cx: 0, cy: 0, rx: 38, ry: 21, fill: COLORS[i], stroke: '#fff', 'stroke-width': 3 }, body);
       S('path', { d: 'M-8 -18 Q-2 0 -8 18', stroke: 'rgba(0,0,0,.15)', 'stroke-width': 3, fill: 'none' }, body);
-      S('circle', { cx: 20, cy: -5, r: 5, fill: '#2b2d42' }, body);
-      S('circle', { cx: 21.5, cy: -6.5, r: 1.6, fill: '#fff' }, body);
+      S('ellipse', { cx: 0, cy: 8, rx: 30, ry: 9, fill: '#fff', opacity: .28 }, body);
+      S('ellipse', { cx: -6, cy: -11, rx: 16, ry: 4, fill: '#fff', opacity: .45 }, body);
+      S('ellipse', { cx: 19, cy: -4, rx: 4.6, ry: 6, fill: '#2b2238' }, body);
+      S('circle', { cx: 17.6, cy: -6.4, r: 1.9, fill: '#fff' }, body);
+      S('circle', { cx: 20.6, cy: -1.6, r: .9, fill: '#fff' }, body);
+      S('ellipse', { cx: 12, cy: 7, rx: 5, ry: 2.8, fill: '#ff8fab', opacity: .6 }, body);
+      S('path', { d: 'M27 6 Q29.5 9 32 6', stroke: '#5a2a2a', 'stroke-width': 1.8, fill: 'none', 'stroke-linecap': 'round' }, body);
       if (CLIP[i]) {
         S('path', { d: 'M28 -9 L52 -9 A6 6 0 0 1 52 3 L33 3 A4 4 0 0 1 33 -5 L49 -5', stroke: '#6f7a8a', 'stroke-width': 4.5, fill: 'none', 'stroke-linecap': 'round' }, body);
         S('path', { d: 'M28 -9 L52 -9 A6 6 0 0 1 52 3 L33 3 A4 4 0 0 1 33 -5 L49 -5', stroke: '#e3e8ef', 'stroke-width': 2, fill: 'none', 'stroke-linecap': 'round' }, body);
@@ -277,6 +284,8 @@ defineExperiment({
     S('ellipse', { cx: 0, cy: 0, rx: 52, ry: 62, fill: '#ff5d73', stroke: '#d63a52', 'stroke-width': 4 }, balloon);
     S('path', { d: 'M-8 60 L8 60 L4 70 L-4 70 Z', fill: '#d63a52' }, balloon);
     S('ellipse', { cx: -20, cy: -26, rx: 10, ry: 18, fill: '#fff', opacity: .45, transform: 'rotate(25 -20 -26)' }, balloon);
+    S('path', { d: 'M30 -40 Q54 0 30 46 Q46 4 30 -40Z', fill: '#c42f47', opacity: .25 }, balloon);
+    cute(balloon, 0, 10, 1.5);
     const minus = [[-18, 8], [16, -6], [0, 34], [-30, -10], [26, 22], [6, -38], [-20, 38], [30, -30]]
       .map(([x, y]) => T('−', x, y, 24, balloon, { fill: '#fff', opacity: 0 }));
     S('rect', { x: -58, y: -68, width: 116, height: 140, fill: '#fff', 'fill-opacity': 0 }, balloon);

@@ -31,9 +31,9 @@ defineExperiment({
     // 黏土
     const clay = S('g', {}, svg); setPos(clay, 150, 270);
     const shapes = {
-      ball: '<circle r="34" cx="0" cy="0" fill="#ef7f64" stroke="#b9503a" stroke-width="4"/><circle cx="-10" cy="-12" r="8" fill="#fff" opacity=".35"/>',
+      ball: '<circle r="34" cx="0" cy="0" fill="#ef7f64" stroke="#b9503a" stroke-width="4"/><circle cx="-10" cy="-12" r="8" fill="#fff" opacity=".35"/>' + kFace(0, 6, 1.25),
       bowl: '<path d="M-64 -16 Q-60 26 0 28 Q60 26 64 -16 L50 -16 Q46 12 0 14 Q-46 12 -50 -16 Z" fill="#ef7f64" stroke="#b9503a" stroke-width="4" stroke-linejoin="round"/>',
-      stick: '<rect x="-62" y="-12" width="124" height="24" rx="12" fill="#ef7f64" stroke="#b9503a" stroke-width="4"/>',
+      stick: '<rect x="-62" y="-12" width="124" height="24" rx="12" fill="#ef7f64" stroke="#b9503a" stroke-width="4"/><rect x="-52" y="-8" width="60" height="5" rx="2.5" fill="#fff" opacity=".3"/>' + kFace(18, 0, .75),
     };
     const clayInner = S('g', {}, clay);
     let shape = 'ball';

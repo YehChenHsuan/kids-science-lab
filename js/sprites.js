@@ -76,6 +76,9 @@ function kFace(cx, cy, s = 1, mood = 'smile') {
   <ellipse cx="${cx - 14 * s}" cy="${cy + 3.5 * s}" rx="${3.6 * s}" ry="${2.2 * s}" fill="#ff9fb5" opacity=".6"/><ellipse cx="${cx + 14 * s}" cy="${cy + 3.5 * s}" rx="${3.6 * s}" ry="${2.2 * s}" fill="#ff9fb5" opacity=".6"/>`;
 }
 
+// 在場景物件上加一張小臉
+function cute(parent, cx, cy, s = 1, mood = 'smile') { return S('g', { html: kFace(cx, cy, s, mood), class: 'cute' }, parent); }
+
 // Q 版小朋友（大頭小身體）mouth: smile / blow
 function spKid(mouth) {
   const m = mouth === 'blow'

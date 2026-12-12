@@ -40,6 +40,8 @@ defineExperiment({
       petals.push(S('ellipse', { cx: 0, cy: -30, rx: 15, ry: 32, fill: '#ffffff', stroke: '#d7dde8', 'stroke-width': 2, transform: `rotate(${i * 36})` }, head));
     }
     S('circle', { r: 18, fill: '#ffd23f', stroke: '#e6a800', 'stroke-width': 3 }, head);
+    S('circle', { cx: -5, cy: -6, r: 6, fill: '#fff', opacity: .35 }, head);
+    cute(head, 0, 1, .82);
     setPos(flower, 640, 410, .8, -80);
     let water = null;
     const colors = { empty: null, clear: '#9fd3ff', blue: '#2f7de1' };
@@ -301,6 +303,9 @@ defineExperiment({
     const foam = S('g', {}, svg);
     S('path', { d: 'M210 415 Q280 330 340 230 Q350 214 370 212 L430 212 Q450 214 460 230 Q520 330 590 415 Z', fill: '#a86b3c', stroke: '#7a4a24', 'stroke-width': 5, 'stroke-linejoin': 'round' }, svg);
     S('path', { d: 'M260 360 Q300 330 330 340 M470 350 Q500 340 530 370 M330 280 Q350 270 370 285', stroke: '#7a4a24', 'stroke-width': 4, fill: 'none', 'stroke-linecap': 'round' }, svg);
+    S('path', { d: 'M430 214 Q450 216 460 230 Q520 330 590 415 L470 415 Q470 300 430 214Z', fill: '#5a3418', opacity: .28 }, svg);
+    S('path', { d: 'M345 236 Q300 310 250 380', stroke: '#c98a5a', 'stroke-width': 6, fill: 'none', 'stroke-linecap': 'round', opacity: .6 }, svg);
+    cute(svg, 400, 332, 2.3);
     S('ellipse', { cx: 400, cy: 214, rx: 32, ry: 8, fill: '#4a2c14' }, svg);
     const over = S('g', {}, svg);
     const items = {

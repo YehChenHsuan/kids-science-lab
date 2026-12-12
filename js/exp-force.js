@@ -161,6 +161,8 @@ defineExperiment({
     S('path', { d: 'M-38 -14 L-38 -30 Q-38 -36 -32 -36 L-16 -36 L-6 -52 L18 -52 L30 -36 L34 -36 Q40 -36 40 -28 L40 -14 Z', fill: '#ff5d5d', stroke: '#c23b3b', 'stroke-width': 3, 'stroke-linejoin': 'round' }, car);
     S('path', { d: 'M-3 -48 L16 -48 L25 -38 L-9 -38 Z', fill: '#bfe6ff' }, car);
     S('circle', { cx: 35, cy: -26, r: 4, fill: '#ffe066' }, car);
+    S('path', { d: 'M-34 -33 L28 -33', stroke: '#fff', 'stroke-width': 3, opacity: .45, 'stroke-linecap': 'round' }, car);
+    cute(car, 6, -26, .68);
     const wheels = [-22, 24].map(wx => {
       const w = S('g', {}, car);
       S('circle', { r: 11, fill: '#333' }, w);
